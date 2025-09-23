@@ -1,15 +1,28 @@
 {% extends 'base.html' %}
 {% block title %}Announcements{% endblock %}
+
 {% block content %}
-  <h1>Announcements</h1>
-  <ul>
-    {% for a in announcements %}
-      <li>
-        <a href="{% url 'announcements:detail' a.pk %}">{{ a.title }}</a>
-        <small>— {{ a.created_at|date:"M j, Y H:i" }}</small>
-      </li>
-    {% empty %}
-      <li>No announcements yet.</li>
-    {% endfor %}
-  </ul>
+  {% for announcement in announcements %}
+    <article class="announcement">
+      <h2>{{ announcement.title }}</h2>
+      <p class="meta">{{ announcement.created_at|date:"F j, Y, H:i" }}</p>
+
+      <div id="announcement-{{ announcement.id }}" class="announcement-content {% if announcement.content|length <= 30 %}expanded{% endif %}">
+        <p>
+          <span class="short">
+            {{ announcement.content|slice:":30" }}{% if announcement.content|length > 30 %}...{% endif %}
+          </span>
+          <span class="full">
+            {{ announcement.content }}
+          </span>
+        </p>
+      </div>
+
+      {% if announcement.content|length > 30 %}
+        <button class="read-more-toggle" data-target="#announcement-{{ announcement.id }}">Read more</button>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No announcements yet.</p>
+  {% endfor %}
 {% endblock %}
